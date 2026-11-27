@@ -4,7 +4,7 @@
         Icon="pack://application:,,,/Assets/BatteryPulse.ico" Title="BatteryPulse"
         SizeToContent="WidthAndHeight" ResizeMode="NoResize" PreviewMouseWheel="Window_MouseWheel"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
-        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" UseLayoutRounding="True">
+        WindowStartupLocation="Manual" Left="-10000" Top="-10000" FontFamily="Segoe UI" UseLayoutRounding="True">
  <Window.Resources>
   <!-- Theme brushes: replaced from code for dark / light / pinned overlay -->
   <SolidColorBrush x:Key="WinBg" Color="#101418"/>

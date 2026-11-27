@@ -54,11 +54,8 @@ public partial class MainWindow : Window
         InitializeComponent();
         LoadSettings();
         TaskbarItemInfo = taskbarInfo;
-        if (settings.WinLeft is double l && settings.WinTop is double t && OnScreen(l, t))
-        {
-            WindowStartupLocation = WindowStartupLocation.Manual;
-            Left = l; Top = t;
-        }
+        bool hasSavedPosition = settings.WinLeft is double l && settings.WinTop is double t && OnScreen(l, t);
+        if (hasSavedPosition) { Left = settings.WinLeft!.Value; Top = settings.WinTop!.Value; }
         ChargeTrack.Data = Arc(1);
         HealthTrack.Data = Arc(1);
         ApplyTheme();
@@ -71,8 +68,62 @@ public partial class MainWindow : Window
             RefreshBattery();
             timer.Start();
             if (settings.Pinned) SetPinned(true, false);
-            else if (settings.StartMinimized) Hide();
         };
+        // place the window once its real size is known (first render)
+        ContentRendered += (_, _) =>
+        {
+            if (hasSavedPosition) KeepOnScreen(); else DockBottomRight();
+            if (!settings.Pinned && settings.StartMinimized) Hide();
+        };
+        SizeChanged += KeepBottomRightAnchored;
+        StateChanged += (_, _) =>
+        {
+            // a fixed-size dashboard should never maximize (it used to jump off-screen)
+            if (WindowState == WindowState.Maximized) WindowState = WindowState.Normal;
+            if (WindowState == WindowState.Normal) Dispatcher.BeginInvoke(KeepOnScreen, DispatcherPriority.Background);
+        };
+    }
+
+    // ---------- placement: bottom-right, a little above the taskbar ----------
+    const double EdgeMargin = 16;
+
+    void DockBottomRight()
+    {
+        var wa = SystemParameters.WorkArea; // primary monitor, excluding the taskbar
+        Left = wa.Right - ActualWidth - EdgeMargin;
+        Top = wa.Bottom - ActualHeight - EdgeMargin;
+        SaveSettings();
+    }
+
+    // when the height/width changes (pin, unpin, resize) keep the bottom-right corner where it was
+    void KeepBottomRightAnchored(object s, SizeChangedEventArgs e)
+    {
+        if (!IsLoaded || WindowState != WindowState.Normal || e.PreviousSize.Width < 1 || e.PreviousSize.Height < 1) return;
+        if (e.WidthChanged) Left += e.PreviousSize.Width - e.NewSize.Width;
+        if (e.HeightChanged) Top += e.PreviousSize.Height - e.NewSize.Height;
+        KeepOnScreen();
+    }
+
+    // pull the window fully inside the work area of the monitor it is (mostly) on
+    void KeepOnScreen()
+    {
+        if (hwnd == IntPtr.Zero || WindowState != WindowState.Normal) return;
+        var src = PresentationSource.FromVisual(this);
+        if (src?.CompositionTarget == null) return;
+        var toDip = src.CompositionTarget.TransformFromDevice;
+        var toPx = src.CompositionTarget.TransformToDevice;
+        var tl = toPx.Transform(new Point(Left, Top));
+        var br = toPx.Transform(new Point(Left + ActualWidth, Top + ActualHeight));
+        var screen = Forms.Screen.FromRectangle(SD.Rectangle.FromLTRB((int)tl.X, (int)tl.Y, (int)br.X, (int)br.Y));
+        var w = screen.WorkingArea;
+        var waTl = toDip.Transform(new Point(w.Left, w.Top));
+        var waBr = toDip.Transform(new Point(w.Right, w.Bottom));
+        double left = Math.Min(Left, waBr.X - ActualWidth - EdgeMargin);
+        double top = Math.Min(Top, waBr.Y - ActualHeight - EdgeMargin);
+        left = Math.Max(left, waTl.X + EdgeMargin);
+        top = Math.Max(top, waTl.Y + EdgeMargin);
+        if (Math.Abs(left - Left) > 0.5) Left = left;
+        if (Math.Abs(top - Top) > 0.5) Top = top;
     }
 
     // ---------- reading + display ----------
@@ -317,7 +368,13 @@ public partial class MainWindow : Window
     }
 
     // ---------- window buttons ----------
-    void Header_MouseDown(object s, MouseButtonEventArgs e) { if (e.ButtonState == MouseButtonState.Pressed) DragMove(); }
+    void Header_MouseDown(object s, MouseButtonEventArgs e)
+    {
+        if (e.ButtonState != MouseButtonState.Pressed) return;
+        DragMove();          // returns when the mouse is released
+        KeepOnScreen();
+        SaveSettings();
+    }
     void Pin_Click(object s, RoutedEventArgs e) => TogglePin();
     void Min_Click(object s, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     void Hide_Click(object s, RoutedEventArgs e) => MinimizeToTray();
@@ -400,13 +457,13 @@ public partial class MainWindow : Window
         };
         tray.Text = $"BatteryPulse {label}";
         var old = tray.Icon;
-        tray.Icon = MakeIcon(r.Percent ?? 0, r.AC);
+        tray.Icon = MakeIcon(r.Percent ?? 0, r.AC, settings.TrayMode == TrayMode.Percent);
         old?.Dispose();
     }
 
     // Tray icon in the app-logo style: battery outline, fill = charge level,
     // green bolt at the top centre while charging (like the Windows battery icon)
-    static SD.Icon MakeIcon(int p, bool charging)
+    static SD.Icon MakeIcon(int p, bool charging, bool showNumber)
     {
         p = Math.Clamp(p, 0, 100);
         bool lightTaskbar = TaskbarIsLight();
@@ -420,15 +477,42 @@ public partial class MainWindow : Window
         {
             g.SmoothingMode = SD.Drawing2D.SmoothingMode.AntiAlias;
             g.Clear(SD.Color.Transparent);
-            using var pen = new SD.Pen(outline, 2.4f);
-            using (var body = RoundRect(1.5f, 10f, 25f, 15f, 4f)) g.DrawPath(pen, body);
-            using (var nub = RoundRect(27.6f, 14.5f, 3f, 6f, 1.2f)) using (var b = new SD.SolidBrush(outline)) g.FillPath(b, nub);
-            float w = 19f * p / 100f;
-            if (w > 0.8f)
-                using (var fillPath = RoundRect(4.5f, 13f, Math.Max(w, 2.5f), 9f, 2f)) using (var b = new SD.SolidBrush(level)) g.FillPath(b, fillPath);
+            if (showNumber)
+            {
+                // Battery fills the icon with the percentage written inside it
+                using var pen = new SD.Pen(outline, 2f);
+                using (var body = RoundRect(1f, 8f, 27f, 21f, 4f)) g.DrawPath(pen, body);
+                using (var nub = RoundRect(28.6f, 14f, 2.6f, 9f, 1f)) using (var b = new SD.SolidBrush(outline)) g.FillPath(b, nub);
+                float fw = 23f * p / 100f;
+                if (fw > 0.8f)
+                    using (var fillPath = RoundRect(3f, 10f, Math.Max(fw, 2f), 17f, 2.5f))
+                    using (var b = new SD.SolidBrush(SD.Color.FromArgb(150, level))) g.FillPath(b, fillPath);
+                var text = p.ToString();
+                using var path = new SD.Drawing2D.GraphicsPath();
+                using var family = new SD.FontFamily("Segoe UI");
+                float em = text.Length >= 3 ? 13f : 17f;
+                path.AddString(text, family, (int)SD.FontStyle.Bold, em, new SD.PointF(0, 0), SD.StringFormat.GenericTypographic);
+                var bounds = path.GetBounds();
+                using (var m = new SD.Drawing2D.Matrix())
+                {
+                    m.Translate(14.5f - (bounds.X + bounds.Width / 2), 18.5f - (bounds.Y + bounds.Height / 2));
+                    path.Transform(m);
+                }
+                using (var halo = new SD.Pen(rim, 2.6f) { LineJoin = SD.Drawing2D.LineJoin.Round }) g.DrawPath(halo, path);
+                using (var tb = new SD.SolidBrush(outline)) g.FillPath(tb, path);
+            }
+            else
+            {
+                using var pen = new SD.Pen(outline, 2.4f);
+                using (var body = RoundRect(1.5f, 10f, 25f, 15f, 4f)) g.DrawPath(pen, body);
+                using (var nub = RoundRect(27.6f, 14.5f, 3f, 6f, 1.2f)) using (var b = new SD.SolidBrush(outline)) g.FillPath(b, nub);
+                float w = 19f * p / 100f;
+                if (w > 0.8f)
+                    using (var fillPath = RoundRect(4.5f, 13f, Math.Max(w, 2.5f), 9f, 2f)) using (var b = new SD.SolidBrush(level)) g.FillPath(b, fillPath);
+            }
             if (charging)
             {
-                const float cx = 14f, cy = 11f, k = 0.05f;
+                float cx = 14.5f, cy = showNumber ? 4.5f : 11f, k = showNumber ? 0.036f : 0.05f;
                 var bolt = new[]
                 {
                     new SD.PointF(cx + 45 * k, cy - 175 * k), new SD.PointF(cx - 120 * k, cy + 30 * k), new SD.PointF(cx - 20 * k, cy + 30 * k),
@@ -495,7 +579,8 @@ public partial class MainWindow : Window
 
     void SaveSettings()
     {
-        if (IsLoaded && WindowState == WindowState.Normal) { settings.WinLeft = Left; settings.WinTop = Top; }
+        // (-10000 is the off-screen start position used until the window is placed)
+        if (IsLoaded && WindowState == WindowState.Normal && Left > -9000) { settings.WinLeft = Left; settings.WinTop = Top; }
         try { File.WriteAllText(settingsPath, JsonSerializer.Serialize(settings, new JsonSerializerOptions { WriteIndented = true })); } catch { }
     }
 
