@@ -1,3 +1,8 @@
+# BatteryPulse - Windows battery dashboard
+# Copyright (c) 2026 kamalesh - https://github.com/kamalesh1145/BatteryPulse
+# Licensed under the MIT License. See the LICENSE file in the project root.
+# SPDX-License-Identifier: MIT
+
 # Installs BatteryPulse for the current user (no admin needed).
 #   .\scripts\Install.ps1              build + install + shortcuts
 #   .\scripts\Install.ps1 -Uninstall   remove app and shortcuts

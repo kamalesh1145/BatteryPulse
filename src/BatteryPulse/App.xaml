@@ -1,3 +1,9 @@
+<!--
+  BatteryPulse - Windows battery dashboard
+  Copyright (c) 2026 kamalesh - https://github.com/kamalesh1145/BatteryPulse
+  Licensed under the MIT License. See the LICENSE file in the project root.
+  SPDX-License-Identifier: MIT
+-->
 <Application x:Class="BatteryPulse.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" StartupUri="MainWindow.xaml">
 <Application.Resources>
  <SolidColorBrush x:Key="Bg" Color="#0B1220"/><SolidColorBrush x:Key="Panel" Color="#141E30"/><SolidColorBrush x:Key="MainText" Color="#E9F0FA"/><SolidColorBrush x:Key="Muted" Color="#91A3BC"/><SolidColorBrush x:Key="Accent" Color="#5DE0A3"/>

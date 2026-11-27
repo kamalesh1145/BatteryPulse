@@ -1,3 +1,8 @@
+# BatteryPulse - Windows battery dashboard
+# Copyright (c) 2026 kamalesh - https://github.com/kamalesh1145/BatteryPulse
+# Licensed under the MIT License. See the LICENSE file in the project root.
+# SPDX-License-Identifier: MIT
+
 """Draws the BatteryPulse logo (battery inside a rounded box) and writes
 src/BatteryPulse/Assets/BatteryPulse.ico (16-256 px) and BatteryPulse.png (512 px).
 Run:  python scripts/make_icon.py

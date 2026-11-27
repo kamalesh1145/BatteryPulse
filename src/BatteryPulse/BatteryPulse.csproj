@@ -1,4 +1,22 @@
+<!--
+  BatteryPulse - Windows battery dashboard
+  Copyright (c) 2026 kamalesh - https://github.com/kamalesh1145/BatteryPulse
+  Licensed under the MIT License. See the LICENSE file in the project root.
+  SPDX-License-Identifier: MIT
+-->
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- Shown in the EXE's Properties > Details tab -->
+  <PropertyGroup>
+    <Product>BatteryPulse</Product>
+    <Title>BatteryPulse - Windows battery dashboard</Title>
+    <Description>BatteryPulse - Windows battery dashboard (MIT License) - https://github.com/kamalesh1145/BatteryPulse</Description>
+    <Authors>kamalesh</Authors>
+    <Company>kamalesh</Company>
+    <Copyright>Copyright (c) 2026 kamalesh. MIT License.</Copyright>
+    <Version>2.0.1</Version>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/kamalesh1145/BatteryPulse</RepositoryUrl>
+  </PropertyGroup>
   <PropertyGroup>
     <OutputType>WinExe</OutputType><TargetFramework>net8.0-windows</TargetFramework>
     <UseWPF>true</UseWPF><UseWindowsForms>true</UseWindowsForms><EnableWindowsTargeting>true</EnableWindowsTargeting>

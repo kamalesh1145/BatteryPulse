@@ -1,4 +1,9 @@
-﻿using System.Runtime.InteropServices;
+// BatteryPulse - Windows battery dashboard
+// Copyright (c) 2026 kamalesh - https://github.com/kamalesh1145/BatteryPulse
+// Licensed under the MIT License. See the LICENSE file in the project root.
+// SPDX-License-Identifier: MIT
+
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;

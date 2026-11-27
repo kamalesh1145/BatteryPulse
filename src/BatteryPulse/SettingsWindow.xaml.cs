@@ -1,3 +1,8 @@
+// BatteryPulse - Windows battery dashboard
+// Copyright (c) 2026 kamalesh - https://github.com/kamalesh1145/BatteryPulse
+// Licensed under the MIT License. See the LICENSE file in the project root.
+// SPDX-License-Identifier: MIT
+
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
@@ -33,6 +38,8 @@ public partial class SettingsWindow : Window
         ClickThroughBox.IsChecked = current.OverlayClickThrough;
         NormalSizeSlider.Value = Math.Round(current.NormalScale * 100 / 5) * 5;
         OverlaySizeSlider.Value = Math.Round(current.OverlayScale * 100 / 5) * 5;
+        var version = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
+        AboutText.Text = $"BatteryPulse v{version?.ToString(3)}\nCopyright (c) 2026 kamalesh. Released under the MIT License.";
         NormalSizeText.Text = $"{NormalSizeSlider.Value:0}%";
         OverlaySizeText.Text = $"{OverlaySizeSlider.Value:0}%";
     }
@@ -61,4 +68,10 @@ public partial class SettingsWindow : Window
     }
 
     void Cancel_Click(object sender, RoutedEventArgs e) => DialogResult = false;
+
+    void Link_Navigate(object sender, System.Windows.Navigation.RequestNavigateEventArgs e)
+    {
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true }); } catch { }
+        e.Handled = true;
+    }
 }

@@ -1,3 +1,9 @@
+<!--
+  BatteryPulse - Windows battery dashboard
+  Copyright (c) 2026 kamalesh - https://github.com/kamalesh1145/BatteryPulse
+  Licensed under the MIT License. See the LICENSE file in the project root.
+  SPDX-License-Identifier: MIT
+-->
 <Window x:Class="BatteryPulse.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
