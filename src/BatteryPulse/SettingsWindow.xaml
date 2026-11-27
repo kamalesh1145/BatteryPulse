@@ -17,6 +17,7 @@
   <ComboBox x:Name="LanguageBox"/>
   <CheckBox x:Name="DarkBox" Content="Dark theme"/>
   <CheckBox x:Name="NotifyBox" Content="Enable notifications"/>
+  <CheckBox x:Name="FullBox" Content="Alert when fully charged (99%) - unplug to protect battery health"/>
   <CheckBox x:Name="MinimizedBox" Content="Start minimized to tray"/>
 
   <TextBlock Text="MONITORING" Style="{StaticResource Head}"/>

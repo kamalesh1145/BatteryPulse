@@ -27,6 +27,7 @@ public partial class SettingsWindow : Window
         ThresholdBox.Text = current.LowThreshold.ToString();
         DarkBox.IsChecked = current.DarkTheme;
         NotifyBox.IsChecked = current.Notifications;
+        FullBox.IsChecked = current.FullChargeAlert;
         MinimizedBox.IsChecked = current.StartMinimized;
         OpacitySlider.Value = Math.Round(current.OverlayOpacity * 100);
         ClickThroughBox.IsChecked = current.OverlayClickThrough;
@@ -50,6 +51,7 @@ public partial class SettingsWindow : Window
         Settings.TrayMode = (TrayMode)(TrayBox.SelectedItem ?? TrayMode.Percent);
         Settings.DarkTheme = DarkBox.IsChecked == true;
         Settings.Notifications = NotifyBox.IsChecked == true;
+        Settings.FullChargeAlert = FullBox.IsChecked == true;
         Settings.StartMinimized = MinimizedBox.IsChecked == true;
         Settings.OverlayOpacity = OpacitySlider.Value / 100d;
         Settings.OverlayClickThrough = ClickThroughBox.IsChecked == true;

@@ -239,18 +239,42 @@ public partial class MainWindow : Window
     }
     void Graph_SizeChanged(object s, SizeChangedEventArgs e) => DrawGraph();
 
+    // Each alert fires once, then stays quiet until the battery has clearly moved away
+    // from that level again (no repeated notifications every poll).
+    bool fullAlerted, dropAlerted;
     void Notify(BatteryReading r)
     {
-        if (settings.Notifications && tray != null)
+        int? p = r.Percent;
+        if (settings.Notifications && tray != null && p.HasValue)
         {
-            if (priorPercent >= 0 && r.Percent.HasValue && priorPercent - r.Percent >= 8 && r.AC)
-                tray.ShowBalloonTip(4000, "BatteryPulse", "Sudden battery drop while charger is connected", Forms.ToolTipIcon.Warning);
-            bool low = r.Percent <= settings.LowThreshold && !r.AC;
-            if (low && !lowAlerted)
-                tray.ShowBalloonTip(3000, "BatteryPulse", "Low battery threshold reached", Forms.ToolTipIcon.Warning);
-            lowAlerted = low;
+            // Full: unplug to protect battery health
+            if (settings.FullChargeAlert && r.AC && p >= settings.FullThreshold && !fullAlerted)
+            {
+                tray.ShowBalloonTip(6000, $"Battery full ({p}%)",
+                    "Unplug the charger. Keeping the battery at 100% on the charger wears it out faster.", Forms.ToolTipIcon.Info);
+                fullAlerted = true;
+            }
+            if (!r.AC || p < settings.FullThreshold - 5) fullAlerted = false;
+
+            // Low: plug in
+            if (!r.AC && p <= settings.LowThreshold && !lowAlerted)
+            {
+                tray.ShowBalloonTip(6000, $"Battery low ({p}%)",
+                    $"Battery is at or below {settings.LowThreshold}%. Plug in the charger.", Forms.ToolTipIcon.Warning);
+                lowAlerted = true;
+            }
+            if (r.AC || p > settings.LowThreshold + 5) lowAlerted = false;
+
+            // Sudden drop while the charger is connected (charger or battery problem)
+            if (priorPercent >= 0 && r.AC && priorPercent - p >= 8 && !dropAlerted)
+            {
+                tray.ShowBalloonTip(5000, "Sudden battery drop",
+                    $"Dropped from {priorPercent}% to {p}% while the charger is connected.", Forms.ToolTipIcon.Warning);
+                dropAlerted = true;
+            }
+            if (!r.AC) dropAlerted = false;
         }
-        priorPercent = r.Percent ?? priorPercent;
+        priorPercent = p ?? priorPercent;
     }
 
     // ---------- theme + overlay ----------

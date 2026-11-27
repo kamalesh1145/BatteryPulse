@@ -6,8 +6,10 @@ public class PulseSettings
     public bool DarkTheme { get; set; } = true;
     public TrayMode TrayMode { get; set; } = TrayMode.Percent;
     public int PollSeconds { get; set; } = 10;
-    public int LowThreshold { get; set; } = 20;
+    public int LowThreshold { get; set; } = 30;
     public bool Notifications { get; set; } = true;
+    public bool FullChargeAlert { get; set; } = true;   // "unplug the charger" at 99%+ while charging
+    public int FullThreshold { get; set; } = 99;
     public bool StartMinimized { get; set; } = false;
     // Overlay (pinned) mode, like a pinned Game Bar widget
     public bool Pinned { get; set; } = false;
