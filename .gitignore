@@ -1,0 +1,13 @@
+# Build output (the published EXE is ~160 MB - over GitHub's 100 MB file limit; attach it to a Release instead)
+bin/
+obj/
+dist/
+
+# Runtime files written beside the EXE
+BatteryPulse.settings.json
+BatteryPulse.csv
+
+# IDE
+.vs/
+.vscode/
+*.user
