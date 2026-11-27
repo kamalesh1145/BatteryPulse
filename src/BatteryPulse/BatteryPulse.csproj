@@ -6,6 +6,6 @@
     <ApplicationIcon>Assets\BatteryPulse.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup><Using Remove="System.Windows.Forms" /><Using Remove="System.Drawing" /></ItemGroup>
-  <ItemGroup><Resource Include="Assets\BatteryPulse.ico" /><Resource Include="Assets\BatteryPulse.png" /></ItemGroup>
+  <ItemGroup><Resource Include="Assets\BatteryPulse.ico" /><Resource Include="Assets\BatteryPulse.png" /><Resource Include="Assets\BatteryGlyph.png" /></ItemGroup>
   <ItemGroup><PackageReference Include="System.Management" Version="8.0.0" /></ItemGroup>
 </Project>

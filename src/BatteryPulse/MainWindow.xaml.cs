@@ -400,33 +400,72 @@ public partial class MainWindow : Window
         };
         tray.Text = $"BatteryPulse {label}";
         var old = tray.Icon;
-        tray.Icon = MakeIcon(r.Percent ?? 0, label);
+        tray.Icon = MakeIcon(r.Percent ?? 0, r.AC);
         old?.Dispose();
     }
 
-    static SD.Icon MakeIcon(int p, string label)
+    // Tray icon in the app-logo style: battery outline, fill = charge level,
+    // green bolt at the top centre while charging (like the Windows battery icon)
+    static SD.Icon MakeIcon(int p, bool charging)
     {
-        var col = p >= 60 ? SD.Color.FromArgb(50, 190, 130) : p >= 25 ? SD.Color.FromArgb(225, 165, 50) : SD.Color.FromArgb(220, 70, 75);
+        p = Math.Clamp(p, 0, 100);
+        bool lightTaskbar = TaskbarIsLight();
+        var outline = lightTaskbar ? SD.Color.FromArgb(30, 35, 45) : SD.Color.FromArgb(241, 245, 249);
+        var rim = lightTaskbar ? SD.Color.FromArgb(243, 243, 243) : SD.Color.FromArgb(11, 18, 32);
+        var green = SD.Color.FromArgb(52, 199, 89);
+        var level = charging || p > 30 ? green : p > 15 ? SD.Color.FromArgb(245, 158, 11) : SD.Color.FromArgb(239, 68, 68);
+
         using var bmp = new SD.Bitmap(32, 32);
         using (var g = SD.Graphics.FromImage(bmp))
         {
             g.SmoothingMode = SD.Drawing2D.SmoothingMode.AntiAlias;
             g.Clear(SD.Color.Transparent);
-            using var pen = new SD.Pen(col, 2.3f);
-            using var fill = new SD.SolidBrush(col);
-            g.DrawRectangle(pen, 4, 6, 23, 18);
-            g.FillRectangle(fill, 27, 11, 3, 8);
-            int level = Math.Max(1, (int)(17 * Math.Clamp(p, 0, 100) / 100d));
-            g.FillRectangle(fill, 7, 9, level, 12);
-            var t = label.Length > 4 ? label[..4] : label;
-            using var f = new SD.Font("Segoe UI", 6.5f, SD.FontStyle.Bold);
-            using var brush = new SD.SolidBrush(SD.Color.White);
-            g.DrawString(t, f, brush, 3, 24);
+            using var pen = new SD.Pen(outline, 2.4f);
+            using (var body = RoundRect(1.5f, 10f, 25f, 15f, 4f)) g.DrawPath(pen, body);
+            using (var nub = RoundRect(27.6f, 14.5f, 3f, 6f, 1.2f)) using (var b = new SD.SolidBrush(outline)) g.FillPath(b, nub);
+            float w = 19f * p / 100f;
+            if (w > 0.8f)
+                using (var fillPath = RoundRect(4.5f, 13f, Math.Max(w, 2.5f), 9f, 2f)) using (var b = new SD.SolidBrush(level)) g.FillPath(b, fillPath);
+            if (charging)
+            {
+                const float cx = 14f, cy = 11f, k = 0.05f;
+                var bolt = new[]
+                {
+                    new SD.PointF(cx + 45 * k, cy - 175 * k), new SD.PointF(cx - 120 * k, cy + 30 * k), new SD.PointF(cx - 20 * k, cy + 30 * k),
+                    new SD.PointF(cx - 45 * k, cy + 175 * k), new SD.PointF(cx + 120 * k, cy - 30 * k), new SD.PointF(cx + 20 * k, cy - 30 * k)
+                };
+                using var rimPen = new SD.Pen(rim, 3.2f) { LineJoin = SD.Drawing2D.LineJoin.Round };
+                g.DrawPolygon(rimPen, bolt);
+                using var boltBrush = new SD.SolidBrush(green);
+                g.FillPolygon(boltBrush, bolt);
+            }
         }
         var ptr = bmp.GetHicon();
         var copy = (SD.Icon)SD.Icon.FromHandle(ptr).Clone();
         DestroyIcon(ptr);
         return copy;
+    }
+
+    static SD.Drawing2D.GraphicsPath RoundRect(float x, float y, float w, float h, float r)
+    {
+        var path = new SD.Drawing2D.GraphicsPath();
+        float d = Math.Min(r * 2, Math.Min(w, h));
+        path.AddArc(x, y, d, d, 180, 90);
+        path.AddArc(x + w - d, y, d, d, 270, 90);
+        path.AddArc(x + w - d, y + h - d, d, d, 0, 90);
+        path.AddArc(x, y + h - d, d, d, 90, 90);
+        path.CloseFigure();
+        return path;
+    }
+
+    static bool TaskbarIsLight()
+    {
+        try
+        {
+            using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+            return key?.GetValue("SystemUsesLightTheme") is int v && v == 1;
+        }
+        catch { return false; }
     }
 
     ImageSource? MakeTaskbarBadge(int? percent)

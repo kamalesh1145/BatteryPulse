@@ -28,6 +28,9 @@ if (-not $NoBuild) {
   try { & (Join-Path $PSScriptRoot 'Publish-Portable.ps1') } finally { Pop-Location }
 }
 New-Item -ItemType Directory -Force $target | Out-Null
+# close the app again in case it was started while building
+Get-Process BatteryPulse -ErrorAction SilentlyContinue | Stop-Process -Force
+Start-Sleep -Milliseconds 800
 Copy-Item (Join-Path $root 'dist\BatteryPulse.exe') $exe -Force   # settings/CSV beside the EXE are kept
 
 $shell = New-Object -ComObject WScript.Shell

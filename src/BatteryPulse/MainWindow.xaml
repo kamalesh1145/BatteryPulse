@@ -90,7 +90,7 @@
    <Grid x:Name="Header" Background="Transparent" MouseLeftButtonDown="Header_MouseDown">
     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-     <Image Source="pack://application:,,,/Assets/BatteryPulse.png" Width="20" Height="20" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+     <Image Source="pack://application:,,,/Assets/BatteryGlyph.png" Height="18" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/>
      <TextBlock Text="BATTERYPULSE" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource Text}" VerticalAlignment="Center"/>
     </StackPanel>
     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">

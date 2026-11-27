@@ -19,21 +19,22 @@ CHARGE = (0x34, 0xC7, 0x59)
 BOLT = (0x0B, 0x12, 0x20)
 
 
-def draw() -> Image.Image:
+def draw(tile: bool = True) -> Image.Image:
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-
-    # Box: rounded square with a vertical gradient
-    grad = Image.new("RGBA", (S, S))
-    gd = ImageDraw.Draw(grad)
-    for y in range(S):
-        t = y / (S - 1)
-        c = tuple(int(BOX_TOP[i] * (1 - t) + BOX_BOTTOM[i] * t) for i in range(3))
-        gd.line([(0, y), (S, y)], fill=c + (255,))
-    mask = Image.new("L", (S, S), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([24, 24, S - 24, S - 24], radius=210, fill=255)
-    img.paste(grad, (0, 0), mask)
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle([24, 24, S - 24, S - 24], radius=210, outline=(0x2A, 0x3C, 0x5A, 255), width=14)
+
+    if tile:
+        # Box: rounded square with a vertical gradient
+        grad = Image.new("RGBA", (S, S))
+        gd = ImageDraw.Draw(grad)
+        for y in range(S):
+            t = y / (S - 1)
+            c = tuple(int(BOX_TOP[i] * (1 - t) + BOX_BOTTOM[i] * t) for i in range(3))
+            gd.line([(0, y), (S, y)], fill=c + (255,))
+        mask = Image.new("L", (S, S), 0)
+        ImageDraw.Draw(mask).rounded_rectangle([24, 24, S - 24, S - 24], radius=210, fill=255)
+        img.paste(grad, (0, 0), mask)
+        d.rounded_rectangle([24, 24, S - 24, S - 24], radius=210, outline=(0x2A, 0x3C, 0x5A, 255), width=14)
 
     # White battery outline + terminal nub
     bx0, by0, bx1, by1 = 110, 290, 820, 734
@@ -64,4 +65,8 @@ big = draw()
 big.resize((512, 512), Image.LANCZOS).save(OUT / "BatteryPulse.png")
 sizes = [256, 128, 64, 48, 40, 32, 24, 20, 16]
 big.resize((256, 256), Image.LANCZOS).save(OUT / "BatteryPulse.ico", sizes=[(s, s) for s in sizes])
-print("wrote", OUT / "BatteryPulse.ico")
+# Battery glyph without the tile, for the app header
+glyph = draw(tile=False)
+glyph = glyph.crop(glyph.getbbox())
+glyph.resize((glyph.width // 4, glyph.height // 4), Image.LANCZOS).save(OUT / "BatteryGlyph.png")
+print("wrote", OUT / "BatteryPulse.ico", "and BatteryGlyph.png")
