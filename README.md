@@ -90,5 +90,3 @@ python .\scripts\make_icon.py                                   # regenerate the
 ## License
 
 Copyright (c) 2026 kamalesh. Released under the [MIT License](LICENSE).
-
-You are free to use, change and share this code, including in commercial projects, as long as you **keep the copyright notice and the MIT license text** in your copy (every source file carries this header). A link back to this repository is appreciated.
